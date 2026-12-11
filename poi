@@ -1811,7 +1811,15 @@ sub ban_user {
 sub get_edsmValue {
 	my $poiID = shift;
 
+	if (!$poiID) {
+		return {};
+	}
+
 	my %poi = getPOIdata($poiID);
+	if (!$poi{systemname}) {
+		info("(get_edsmValue) GET-edsmID ERROR [$poiID]: POI systemname not retrieved");
+		return {};
+	}
 	my $url = 'https://www.edsm.net/api-system-v1/estimated-value?systemName='.$poi{systemname};
 
 	my $req = HTTP::Request->new( 'GET', $url );
@@ -1830,7 +1838,7 @@ sub get_edsmValue {
 			}
 		};
 	} else {
-		info("GET-edsmID ERROR [$poiID]: " . $response->status_line().' - '.$response->decoded_content);
+		info("(get_edsmValue) GET-edsmID ERROR [$poiID]: " . $response->status_line().' - '.$response->decoded_content);
 	}
 	return {};
 }
@@ -1838,7 +1846,15 @@ sub get_edsmValue {
 sub get_edsmID {
 	my $poiID = shift;
 
+	if (!$poiID) {
+		return {};
+	}
+
 	my %poi = getPOIdata($poiID);
+	if (!$poi{systemname}) {
+		info("(get_edsmID) GET-edsmID ERROR [$poiID]: POI systemname not retrieved");
+		return {};
+	}
 	my $url = 'https://www.edsm.net/api-v1/system?showId=1&systemName='.$poi{systemname};
 
 	my $edsmID = 0;
@@ -1852,9 +1868,9 @@ sub get_edsmID {
 			my $href = JSON->new->decode($response->decoded_content);
 			$edsmID = $$href{id};
 		};
-		info("GET-edsmID failed, no ID") if (!$edsmID);
+		info("(get_edsmID) GET-edsmID failed, no ID") if (!$edsmID);
 	} else {
-		info("GET-edsmID ERROR [$poiID]: " . $response->status_line().' - '.$response->decoded_content);
+		info("(get_edsmID) GET-edsmID ERROR [$poiID]: " . $response->status_line().' - '.$response->decoded_content);
 	}
 
 	if ($edsmID && $edsmID>0) {
